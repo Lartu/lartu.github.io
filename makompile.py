@@ -43,17 +43,10 @@ def error(message: str):
 
 
 def make_link(text: str, destination: str) -> str:
-    # TODO add this to full Makompile
     if destination.lower().strip() in document_names:
-        # Local Makompile Links
         destination = translate_page_name(Path(destination.lower().strip()))
         return f"<a href=\"{destination}\">{text}</a>"
-    elif ("https://" or "http://" not in destination) and (".html" in destination):
-        # Local HTML Links
-        return f"<a href=\"{destination}\">{text}</a>"
-    else:
-        # External Links
-        return f"<a href=\"{destination}\" target=_blank>{text}</a>"
+    return f"<a href=\"{destination}\" target=_blank>{text}</a>"
 
 
 def compile_section(section: str, settings: Dict[SCSET, Any] = {}, code_match_replacements = []) -> str:
@@ -148,12 +141,12 @@ def compile_section(section: str, settings: Dict[SCSET, Any] = {}, code_match_re
                 for content_line in content_lines:
                     if len(content_line) >= depth + 1 and content_line[0:depth+1] == f"{depth * ' '}{list_bullet}":
                         content_line = content_line[depth:]
-                        sublist_parts.append(content_line)
-                    else:
-                        sublist_parts[-1] += f"\n{content_line}"
+                        if len(sublist_parts) == 1:
+                            sublist_parts.append("")
+                    sublist_parts[-1] += f"\n{content_line}"
                 for sublist_part in sublist_parts:
                     list_html += "\n" + compile_section(
-                        sublist_part, 
+                        sublist_part.strip(),
                         {
                             SCSET.NO_TITLES: True,
                             SCSET.LIST_DEPTH: depth,
@@ -454,25 +447,17 @@ if __name__ == "__main__":
         save_page(filename.stem, title, page_html, previous_doc, next_doc, page_number, has_home)
 
     # Create table of contents
-    page_html = """
-    <h1>Table of Contents</h1>
-    <p>
-        <img src="images/sail.png">
-    </p>
-    <ol id=\"table-of-contents\">
-    """
-    # TODO add this to full Makompile
-    files_to_link = []
-    for file in files:
+    page_html = "<h1>Table of Contents</h1>"
+    index_image = Path("images") / "index_image.png"
+    if (Path(RESULT_DIRECTORY) / index_image).is_file():
+        page_html += f'\n<p><img src="{index_image.as_posix()}" alt=""></p>'
+    page_html += '\n<ol id="table-of-contents">'
+    for file in sorted(files, key=document_titles.__getitem__):
         page_path = translate_page_name(Path(file.stem))
         page_title = document_titles[file]
         if file.stem == "home":
             page_title += " <i><small>(Homepage)</small></i>"
-        files_to_link.append((page_title, page_path))
-    files_to_link.sort(key=lambda x: x[0])
-    for file_tuple in files_to_link:
-        page_title, page_path = file_tuple
-        page_html += f"\n<li><a href=\"{page_path}\">{page_title}</a></li>"
+        page_html += f'\n<li><a href="{page_path}">{page_title}</a></li>'
     page_html += "\n</ol>"
     previous_doc = translate_page_name(Path(files[- 1].stem))
     next_doc = translate_page_name(Path(files[0].stem))

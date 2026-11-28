@@ -40,6 +40,12 @@ To compile your Makompile project just run `python3 makompile.py` from the
 root of your project. A `/docs` directory will be created with all your site inside
 of it.
 
+### Table of Contents
+
+Makompile lists pages by their titles in `sitemap.html`. To show an image above the list,
+put an `index_image.png` file in `include/images/`. If the file is missing, the table of
+contents displays without an image.
+
 ## The Makompile Document Format
 
 ### Titles

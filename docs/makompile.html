@@ -164,29 +164,18 @@ own websites too!</p>
 To create a Makompile project, you need the following directory structure:</p>
 <ul>
 <li>
-
 <i>(the root of your project)</i>
 <ul>
 <li>
-
 <code>/source</code> <i>(you will store your <code>.txt</code> files here)</i>
 </li>
-</ul>
-<ul>
 <li>
-
 <code>/include</code> <i>(optional, see below)</i>
 </li>
-</ul>
-<ul>
 <li>
-
 <code>styles.css</code> <i>(you will use this file to style your website)</i>
 </li>
-</ul>
-<ul>
 <li>
-
 <code>makompile.py</code> <i>(the Makompile compiler)</i>
 </li>
 </ul>
@@ -208,6 +197,10 @@ You've been warned!</p>
 <p>To compile your Makompile project just run <code>python3 makompile.py</code> from the
 root of your project. A <code>/docs</code> directory will be created with all your site inside
 of it.</p>
+<h3>Table of Contents</h3>
+<p>Makompile lists pages by their titles in <code>sitemap.html</code>. To show an image above the list,
+put an <code>index_image.png</code> file in <code>include/images/</code>. If the file is missing, the table of
+contents displays without an image.</p>
 <h2>The Makompile Document Format</h2>
 <h3>Titles</h3>
 <p>Lines that start with <code>#</code> are titles. They look very big.</p>
@@ -245,53 +238,39 @@ adding six(6), and so on and so on. For example:</p>
 <p>That list will be rendered like this:</p>
 <ul>
 <li>
-
 This is an unordered list element.
 </li>
 <li>
-
 This is another element.
 <ul>
 <li>
-
 Oops! This element has a subelement!
 </li>
-</ul>
-<ul>
 <li>
-
 Another one??
 <ul>
 <li>
-
 What is happening? A new sublist!
 </li>
 </ul>
 </li>
-</ul>
-<ul>
 <li>
-
 That one was short.
 </li>
 </ul>
 </li>
 <li>
-
 Never mind.
 </li>
 </ul>
 <ol>
 <li>
-
 This is a different list!
 </li>
 <li>
-
 Indeed it is!
 <ol>
 <li>
-
 With a sublist in it!
 </li>
 </ol>
@@ -303,15 +282,12 @@ With a sublist in it!
 <p>Pictures also support other paramenters:</p>
 <ul>
 <li>
-
 Use <code>alt</code> for <b>alt text</b>. For example: <code>[[ img images/makompile_logo.png | alt The logo of Makompile ]]</code>
 </li>
 <li>
-
 Use <code>link</code> to create <b>link images</b>. For example: <code>[[ img google_logo.png | link https://google.com ]]</code>
 </li>
 <li>
-
 Use <code>class</code> to set a <b>CSS class</b> for this image element. For example: <code>[[ img picture.png | class my_picture ]]</code>
 </li>
 </ul>
@@ -348,7 +324,7 @@ Pull requests are welcome, as are bug reports, issues or whatever.</p>
 
     <div id="footer">
         <a href="https://github.com/lartu/makompile" target=_blank><img src="images/makompile_badge.png"></a>
-        Page compiled using <a href="https://github.com/lartu/makompile" target=_blank>Makompile</a> on <i>Sat Nov 28 18:25:02  2026</i>.
+        Page compiled using <a href="https://github.com/lartu/makompile" target=_blank>Makompile</a> on <i>Sat Nov 28 18:35:07  2026</i>.
     </div>
     </body>
     </html>
