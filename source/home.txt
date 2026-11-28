@@ -18,7 +18,7 @@ You can just browse and see what you find.
 If I have any thoughts I'd like to share, I'll post them [here | thoughts].
 
 To navigate this website, use the arrows above to turn to the next page,
-visit the [Table of Contents | sitemap.html] or check the [Log of Changes | changelog.html].
+visit the [Table of Contents | sitemap.html].
 
 [[ img images/citynight.png ]]
 
