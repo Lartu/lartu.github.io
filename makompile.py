@@ -444,8 +444,6 @@ def build_site(files, output_directory):
     # Create table of contents
     page_html = "<h1>Table of Contents</h1>"
     index_image = Path("images") / "index_image.png"
-    if (output_directory / index_image).is_file():
-        page_html += f'\n<p><img src="{index_image.as_posix()}" alt=""></p>'
     page_html += '\n<ol id="table-of-contents">'
     for file in sorted(files, key=document_titles.__getitem__):
         page_path = translate_page_name(Path(file.stem))
@@ -461,6 +459,8 @@ def build_site(files, output_directory):
         pager_text += f" ({len(document_names)} pages)"
     else:
         pager_text += f" ({len(document_names)} page)"
+    if (output_directory / index_image).is_file():
+        page_html += f'\n<p><img src="{index_image.as_posix()}" alt=""></p>'
     save_page(output_directory, "sitemap", "Table of Contents", page_html, previous_doc, next_doc, pager_text, has_home)
 
 
