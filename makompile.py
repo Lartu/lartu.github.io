@@ -10,7 +10,7 @@
 # - If the file is a local link and is not found (relative), become red and crossed.
 # - If the file is external, add an arrow or something.
 
-from typing import List, Dict, Any, Tuple
+from typing import List, Dict, Any
 from enum import Enum
 import re
 import sys
@@ -18,7 +18,6 @@ from pathlib import Path
 from datetime import datetime
 import os
 import shutil
-import subprocess
 
 
 SOURCE_DIRECTORY = "source"
@@ -321,7 +320,6 @@ def save_page(filename_stem, title, page_html, previous_doc, next_doc, page_numb
         <div>
         <marquee>
         Welcome to the Lartunet: Lartu's corner of the internet!
-        Visit the <a href="changelog.html">changelog</a> to see the latest updates to this website.
         Also try <a href="https://www.eterspire.com" target=_blank>Eterspire</a>, the greatest on-line adventure!
         If you want to make your own website like this one, check <a href="https://github.com/lartu/makompile" target=_blank>Makompile</a> on the information superhighway!
         </marquee>
@@ -330,7 +328,6 @@ def save_page(filename_stem, title, page_html, previous_doc, next_doc, page_numb
     <div class="header-div">
         {home_link}
         <a href=sitemap.html>Contents</a> |
-        <a href=changelog.html>Changes</a> |
         <a href="{previous_doc}">←</a> |
         <a href="{next_doc}">→</a> |
         <span id="page-number">{page_number}</span>
@@ -343,7 +340,6 @@ def save_page(filename_stem, title, page_html, previous_doc, next_doc, page_numb
     <div class="header-div">
         {home_link}
         <a href=sitemap.html>Contents</a> |
-        <a href=changelog.html>Changes</a> |
         <a href="{previous_doc}">←</a> |
         <a href="{next_doc}">→</a> |
         <span id="page-number">{page_number}</span>
@@ -396,132 +392,6 @@ def copy_included():
                 shutil.copy2(src_path, dest_path)
 
 
-def get_changed_files_in_git(commit_offset: int = 0) -> List[str]:
-    """
-    Returns a list of file paths in the SOURCE_DIRECTORY that have changed 
-    according to Git.
-    
-    commit_offset:
-        0  => changes in working directory vs HEAD (unstaged/staged changes)
-       -1 => changes between HEAD and HEAD~1
-       -2 => changes between HEAD~1 and HEAD~2, etc.
-    """
-    source_path = Path(SOURCE_DIRECTORY).resolve()
-
-    if not source_path.is_dir():
-        error(f"{SOURCE_DIRECTORY} is not a valid directory")
-
-    try:
-        changed_files = []
-
-        if commit_offset == 0:
-            # Use git status for working directory changes
-            result = subprocess.run(
-                ["git", "status", "--porcelain"],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-                cwd=source_path
-            )
-            if result.returncode != 0:
-                error(f"Git error: {result.stderr.strip()}")
-            
-        elif commit_offset < 0:
-            # Compare commit pairs: e.g. HEAD~1 vs HEAD, or HEAD~2 vs HEAD~1
-            commit_offset -= 1
-            newer_commit = f"HEAD~{-commit_offset - 1}" if commit_offset < -1 else "HEAD"
-            older_commit = f"HEAD~{-commit_offset}"
-
-            result = subprocess.run(
-                ["git", "diff", "--name-only", older_commit, newer_commit],
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-                cwd=source_path
-            )
-            if result.returncode != 0:
-                error(f"Git error: {result.stderr.strip()}")
-
-        for line in result.stdout.strip().splitlines():
-            parts = line.strip().split(maxsplit=1)
-            if len(parts) < 2:
-                raw_path = parts[0]
-            else:
-                raw_path = parts[1]
-            if raw_path.startswith('"') and raw_path.endswith('"'):
-                raw_path = raw_path[1:-1].replace('\\"', '"')
-            full_path = Path(raw_path).resolve()
-            if full_path.exists() and full_path.is_file() and str(full_path).startswith(str(source_path)):
-                changed_files.append(str(full_path))
-
-        return changed_files
-
-    except Exception as e:
-        return []
-
-
-def get_commit_date(offset: int = 0, repo_path: str = ".") -> str:
-    """
-    Returns the date (YYYY-MM-DD) of the Git commit at the given offset.
-    
-    offset:
-        0  => HEAD (current commit)
-       -1 => HEAD~1 (previous commit)
-       -2 => HEAD~2 (and so on)
-    """
-    try:
-        commit_ref = "HEAD" if offset == 0 else f"HEAD~{-offset}"
-        result = subprocess.run(
-            ["git", "show", "-s", "--date=short", "--format=%cd", commit_ref],
-            cwd=repo_path,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            check=True
-        )
-        return result.stdout.strip()
-    except subprocess.CalledProcessError as e:
-        return ""
-    
-
-def get_git_last_modified_dates(directory: str) -> List[Tuple[str, str]]:
-    """
-    Returns a list of (file_path, last_modified_date) tuples for all files in the directory,
-    where last_modified_date is the most recent Git commit date in YYYY-MM-DD format.
-    The list is sorted by date descending (newest first).
-    """
-    directory_path = Path(directory).resolve()
-
-    if not directory_path.is_dir():
-        raise ValueError(f"{directory} is not a valid directory")
-
-    results = []
-
-    for file_path in directory_path.rglob("*"):
-        if not file_path.is_file():
-            continue
-
-        rel_path = file_path.relative_to(directory_path)
-        try:
-            result = subprocess.run(
-                ["git", "log", "-1", "--format=%cd", "--date=short", "--", str(rel_path)],
-                cwd=directory_path,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                text=True,
-                check=True
-            )
-            date = result.stdout.strip()
-            if date:
-                results.append((str(file_path), date))
-        except subprocess.CalledProcessError:
-            continue  # Skip files not tracked by Git
-
-    # Sort descending by date
-    results.sort(key=lambda x: x[1], reverse=True)
-    return results
-
-
 if __name__ == "__main__":
     try:
         with open('styles.css', 'r') as f:
@@ -569,7 +439,7 @@ if __name__ == "__main__":
                 page_html += "\n" + section_html
         if not title:
             title = str(file.stem).title()
-        document_titles[filename.name] = title
+        document_titles[filename] = title
         previous_doc = "sitemap.html"
         if i > 0:
             previous_doc = translate_page_name(Path(files[i - 1].stem))
@@ -595,7 +465,7 @@ if __name__ == "__main__":
     files_to_link = []
     for file in files:
         page_path = translate_page_name(Path(file.stem))
-        page_title = document_titles[file.name]
+        page_title = document_titles[file]
         if file.stem == "home":
             page_title += " <i><small>(Homepage)</small></i>"
         files_to_link.append((page_title, page_path))
@@ -605,48 +475,10 @@ if __name__ == "__main__":
         page_html += f"\n<li><a href=\"{page_path}\">{page_title}</a></li>"
     page_html += "\n</ol>"
     previous_doc = translate_page_name(Path(files[- 1].stem))
-    # next_doc = translate_page_name(Path(files[0].stem))
-    next_doc = "changelog.html"
+    next_doc = translate_page_name(Path(files[0].stem))
     pager_text = "Table of Contents"
     if len(document_names) != 1:
         pager_text += f" ({len(document_names)} pages)"
     else:
         pager_text += f" ({len(document_names)} page)"
     save_page("sitemap", "Table of Contents", page_html, previous_doc, next_doc, pager_text, has_home)
-
-    # Generate Changelog
-    file_count = 15
-    modified_files_and_dates = get_git_last_modified_dates(SOURCE_DIRECTORY)[0:file_count]
-    page_html = f"""
-    <h1>List of Changes</h1>
-    <p>
-        <img src="images/spaceship.png">
-    </p>
-    <p>
-        This changelog is not a standard part of Makompile because it depends on my particular stack.
-    </p>
-    """
-        
-    last_date = ""
-
-    links_added = 0
-    for file_date in modified_files_and_dates:
-        file, date = file_date
-        filename = Path(file).name
-        page_path = translate_page_name(Path(Path(file).stem))
-        if filename in document_titles:
-            if date != last_date:
-                if last_date:
-                    page_html += f"\n</ul>"
-                last_date = date
-                page_html += f"\n<p>Last updated on {date}</p><ul>"
-            page_html += f"\n<li><a href=\"{page_path}\">{document_titles[filename]}</a></li>"
-            links_added += 1
-            if links_added >= file_count:
-                break
-    if last_date:
-        page_html += f"\n</ul>"
-    page_html += f"\n<p>Only the {links_added} most recently updated files are listed.</p>"
-    previous_doc = "sitemap.html"
-    next_doc = translate_page_name(Path(files[0].stem))
-    save_page("changelog", "List of Changes", page_html, previous_doc, next_doc, "List of Changes", has_home)
