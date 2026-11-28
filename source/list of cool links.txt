@@ -56,7 +56,7 @@ field.*_
 % [ Just fucking use HTML | https://justfuckingusehtml.com/]
 % [ Futel | https://futel.net ]
 
-#  Links About Other Fun Stuff
+##  Links About Other Fun Stuff
 
 % [ The Rise of Wackaging | https://www.ediblegeography.com/the-rise-of-wackaging/]
 % [ The Black Box Theory | https://web.archive.org/web/20190206235833/http://johnvigor.com/Black_Box_Theory.html]
