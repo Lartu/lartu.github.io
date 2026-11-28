@@ -348,9 +348,9 @@ def save_page(output_directory, filename_stem, title, page_html, previous_doc, n
     </div>
 
     <div id="footer">
-        Page compiled using <a href="https://github.com/lartu/makompile" target=_blank>Makompile</a> on <i>{compiled_date}</i>.
-        <br>
         <a href="https://github.com/lartu/makompile" target=_blank><img src="images/makompile_badge.png"></a>
+        <br>
+        Page compiled using <a href="https://github.com/lartu/makompile" target=_blank>Makompile</a> on <i>{compiled_date}</i>.
     </div>
     </body>
     </html>

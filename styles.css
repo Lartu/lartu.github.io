@@ -77,12 +77,11 @@ a:hover {
 }
 
 #footer {
-    font-size: 10pt;
+    font-size: 10px;
 }
 
 #page-number {
     font-style: italic;
-    font-size: 10pt;
 }
 
 code,
