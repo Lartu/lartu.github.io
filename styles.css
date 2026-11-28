@@ -8,14 +8,13 @@ body {
 }
 
 a {
-    /*color: mediumpurple;*/
     /*color: steelblue;*/
     color: teal;
 }
 
 code,
 pre {
-    color: #EEE;
+    color: mediumpurple;
 }
 
 hr {
