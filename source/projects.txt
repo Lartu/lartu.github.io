@@ -17,5 +17,5 @@ This is stuff I'm actively working on. A link might be provided with each projec
 This is a list of projects I've worked on, that were previously listed here, or that I felt like listing, but that I'm not actively working on at the moment. I might go back and revisit them in the future though! Again, the year listed is the year I started working on them.
 
 * **[Nariscope | https://github.com/Lartu/nariscope]** (2026), a native, variable-width [Gopher | https://en.wikipedia.org/wiki/Gopher_(protocol)] browser for macOS.
-* **[Makompile] (2025)**, a markdown-like website-making tool, used to compile this very site. It's not abandoned, but I haven't touched it for a while. I actively use it, though.
+* **[Makompile]** (2025), a markdown-like website-making tool, used to compile this very site. It's not abandoned, but I haven't touched it for a while. I actively use it, though.
 * **[The LDPL Programming Language | https://github.com/lartu/ldpl]** (2019), a programming language inspired by COBOL that transpiles to C++. It has quite a rich set of features and is stable, but since the advent of AI, I haven't really felt like working on it.
