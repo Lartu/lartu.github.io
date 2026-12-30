@@ -295,6 +295,17 @@ With a sublist in it!
 </li>
 </ol>
 <p>Items in an ordered sublist count up from 1 within that sublist.</p>
+<h3>Latest Changes</h3>
+<p>Put <code>{{{latest changes: X}}}</code> on its own line to show the X most recently
+updated pages. Each entry links to the page by title and shows its update date.
+The command shows fewer entries when the history has fewer pages and displays
+nothing when the history is empty.</p>
+<p>Makompile stores the history in <code>makompile-changes.txt</code> beside <code>makompile.py</code>.
+The first build records a baseline for comparing source contents. On later
+builds, Makompile records each new or edited page under the build date, with
+a blank line between dates. The history keeps earlier entries, even for
+deleted pages. The HTML list shows each current page once, using its latest
+recorded date.</p>
 <h3>Images</h3>
 <p>To embed images in your Makompile document, use: <code>[[ img path_to_image ]]</code></p>
 <p>For example: <code>[[ img images/makompile_logo.png ]]</code></p>
@@ -352,7 +363,7 @@ Pull requests are welcome, as are bug reports, issues or whatever.</p>
     <div id="footer">
         <a href="https://github.com/lartu/makompile" target=_blank><img src="images/makompile_badge.png"></a>
         <br>
-        Page compiled using <a href="https://github.com/lartu/makompile" target=_blank>Makompile</a> on <i>Wed Dec 30 19:57:15  2026</i>.
+        Page compiled using <a href="https://github.com/lartu/makompile" target=_blank>Makompile</a> on <i>Wed Dec 30 20:29:05  2026</i>.
     </div>
     </body>
     </html>

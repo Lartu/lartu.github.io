@@ -15,9 +15,11 @@ from enum import Enum
 import re
 import sys
 from pathlib import Path
-from datetime import datetime
+from datetime import date, datetime
+from hashlib import sha256
 from html import escape
 from html.parser import HTMLParser
+import json
 import shutil
 from tempfile import TemporaryDirectory, mkdtemp
 
@@ -25,6 +27,9 @@ from tempfile import TemporaryDirectory, mkdtemp
 SOURCE_DIRECTORY = "source"
 RESULT_DIRECTORY = "docs"
 INCLUDED_FOLDER = "include"
+CHANGE_HISTORY_FILE = "makompile-changes.txt"
+FINGERPRINTS_HEADER = "# Source fingerprints\n"
+LATEST_CHANGES_COMMAND = re.compile(r"\{\{\{\s*latest changes\s*:\s*(.*?)\s*\}\}\}")
 
 
 class SCSET(Enum):  # "Section Compilation Settings"
@@ -277,6 +282,11 @@ def turn_file_into_sections(file_contents: str) -> List[str]:
                     sections.append(current_section)
                 current_section = "<pre>"
                 code_start_line = line_number
+            elif LATEST_CHANGES_COMMAND.fullmatch(line.strip()):
+                if current_section:
+                    sections.append(current_section)
+                    current_section = ""
+                sections.append(line)
             else:
                 current_section += line + "\n"
         else:
@@ -381,53 +391,149 @@ def copy_included(output_directory):
                 shutil.copy2(source, destination)
 
 
-def publish_site(staged_site, output_directory):
-    if not output_directory.exists():
-        staged_site.replace(output_directory)
-        return
-
+def publish_site(staged_site, output_directory, staged_history, history_path):
     backup_directory = Path(mkdtemp(prefix=f".{output_directory.name}-backup-", dir=output_directory.parent))
     previous_site = backup_directory / "site"
     try:
-        output_directory.replace(previous_site)
+        if output_directory.exists():
+            output_directory.replace(previous_site)
         staged_site.replace(output_directory)
+        staged_history.replace(history_path)
     except (OSError, KeyboardInterrupt):
-        if previous_site.exists() and not output_directory.exists():
+        if staged_history.exists():
             try:
-                previous_site.replace(output_directory)
+                if not staged_site.exists():
+                    output_directory.replace(staged_site)
+                if previous_site.exists():
+                    previous_site.replace(output_directory)
             except OSError as exc:
                 raise MakompileError(
-                    f"Could not restore '{output_directory}'. The previous site is at '{previous_site}': {exc}"
+                    f"Could not roll back '{output_directory}'. Build backup directory: '{backup_directory}': {exc}"
                 ) from exc
         raise
     finally:
-        if output_directory.exists() or not previous_site.exists():
+        if not staged_history.exists() or not previous_site.exists():
             shutil.rmtree(backup_directory, ignore_errors=True)
 
 
-def build_site(files, output_directory):
+def read_change_history(path):
+    try:
+        contents = path.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return {}, {}
+
+    entries, header, fingerprint_text = contents.partition(FINGERPRINTS_HEADER)
+    try:
+        fingerprints = json.loads(fingerprint_text) if header else {}
+        if not isinstance(fingerprints, dict):
+            raise ValueError("Expected a mapping of source filenames to fingerprints.")
+        changes = {}
+        updated_on = None
+        for line in entries.split("\n"):
+            if not line.strip():
+                continue
+            if re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", line):
+                updated_on = date.fromisoformat(line).isoformat()
+            else:
+                filename = json.loads(line) if line.startswith('"') else line
+                if updated_on is None or not isinstance(filename, str):
+                    raise ValueError("Invalid change history entry.")
+                pages = changes.setdefault(updated_on, [])
+                if filename not in pages:
+                    pages.append(filename)
+        return changes, fingerprints
+    except ValueError as exc:
+        raise MakompileError(f"Invalid change history in '{path}': {exc}") from exc
+
+
+def update_change_history(fingerprints, previous_changes, previous_fingerprints):
+    if not previous_fingerprints:
+        return previous_changes
+    updated_pages = [
+        filename
+        for filename, fingerprint in fingerprints.items()
+        if fingerprint != previous_fingerprints.get(filename)
+    ]
+    if not updated_pages:
+        return previous_changes
+
+    today = datetime.now().date().isoformat()
+    pages_today = list(dict.fromkeys(updated_pages + previous_changes.get(today, [])))
+    return {**previous_changes, today: pages_today}
+
+
+def write_change_history(path, changes, fingerprints):
+    date_groups = []
+    for updated_on in sorted(changes, reverse=True):
+        lines = [updated_on]
+        for filename in changes[updated_on]:
+            label = json.dumps(filename) if filename.startswith('"') or "\n" in filename or "\r" in filename else filename
+            lines.append(label)
+        date_groups.append("\n".join(lines))
+    entries = "\n\n".join(date_groups) + "\n\n" if date_groups else ""
+    path.write_text(
+        entries + FINGERPRINTS_HEADER + json.dumps(fingerprints, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+
+
+def build_site(files, output_directory, previous_changes, previous_fingerprints):
     copy_included(output_directory)
     document_titles = {}
+    document_sections = {}
+    fingerprints = {}
     has_home = "home" in document_names
 
-    for i, file in enumerate(files):
-        page_html = ""
+    for file in files:
+        compiled_sections = []
         title = None
         try:
-            sections = turn_file_into_sections(file.read_text())
+            contents = file.read_text()
+            fingerprints[file.name] = sha256(contents.encode("utf-8")).hexdigest()
+            sections = turn_file_into_sections(contents)
             for section in sections:
+                command = LATEST_CHANGES_COMMAND.fullmatch(section)
+                if command:
+                    count = command.group(1)
+                    if not re.fullmatch(r"[0-9]+", count):
+                        raise MakompileError(f"Expected a non-negative integer in '{section}'.")
+                    compiled_sections.append(int(count))
+                    continue
                 section_html = section if section.startswith("<pre>") else compile_section(section)
                 if title is None and section_html.startswith("<h1>"):
                     parser = TitleText()
                     parser.feed(section_html)
                     parser.close()
                     title = "".join(parser.parts).strip()
-                page_html += "\n" + section_html
-        except (MakompileError, OSError, UnicodeError) as exc:
+                compiled_sections.append(section_html)
+        except (MakompileError, OSError, ValueError) as exc:
             raise MakompileError(f"{file}: {exc}") from exc
         if not title:
             title = file.stem.title()
-        document_titles[file] = title
+        document_titles[file.name] = title
+        document_sections[file.name] = compiled_sections
+
+    changes = update_change_history(fingerprints, previous_changes, previous_fingerprints)
+    change_items = []
+    listed_pages = set()
+    for updated_on in sorted(changes, reverse=True):
+        for filename in changes[updated_on]:
+            if filename in listed_pages or filename not in document_titles:
+                continue
+            listed_pages.add(filename)
+            page_path = translate_page_name(Path(filename).with_suffix(""))
+            page_title = escape(document_titles[filename], quote=False)
+            change_items.append(f'<li><a href="{page_path}">{page_title}</a> (Updated on {updated_on})</li>')
+
+    for i, file in enumerate(files):
+        page_html = ""
+        for section in document_sections[file.name]:
+            if isinstance(section, int):
+                if section and change_items:
+                    page_html += "\n<ul>\n" + "\n".join(change_items[:section]) + "\n</ul>"
+            else:
+                page_html += "\n" + section
+        title = document_titles[file.name]
         previous_doc = "sitemap.html"
         if i > 0:
             previous_doc = translate_page_name(Path(files[i - 1].stem))
@@ -445,9 +551,9 @@ def build_site(files, output_directory):
     page_html = "<h1>Table of Contents</h1>"
     index_image = Path("images") / "index_image.png"
     page_html += '\n<ol id="table-of-contents">'
-    for file in sorted(files, key=document_titles.__getitem__):
+    for file in sorted(files, key=lambda file: document_titles[file.name]):
         page_path = translate_page_name(Path(file.stem))
-        page_title = escape(document_titles[file], quote=False)
+        page_title = escape(document_titles[file.name], quote=False)
         if file.stem == "home":
             page_title += " (Homepage)"
         page_html += f'\n<li><a href="{page_path}">{page_title}</a></li>'
@@ -462,6 +568,7 @@ def build_site(files, output_directory):
     if (output_directory / index_image).is_file():
         page_html += f'\n<p><img src="{index_image.as_posix()}" alt=""></p>'
     save_page(output_directory, "sitemap", "Table of Contents", page_html, previous_doc, next_doc, pager_text, has_home)
+    return changes, fingerprints
 
 
 def main():
@@ -495,10 +602,18 @@ def main():
     output_directory = Path(RESULT_DIRECTORY).resolve()
     if output_directory.exists() and not output_directory.is_dir():
         raise MakompileError(f"Output path '{RESULT_DIRECTORY}' is not a directory.")
-    with TemporaryDirectory(prefix=f".{output_directory.name}-build-", dir=output_directory.parent) as temporary_directory:
+    history_path = Path(__file__).resolve().with_name(CHANGE_HISTORY_FILE)
+    previous_changes, previous_fingerprints = read_change_history(history_path)
+    with TemporaryDirectory(
+        prefix=f".{output_directory.name}-build-", dir=output_directory.parent
+    ) as temporary_directory, TemporaryDirectory(
+        prefix=".makompile-history-", dir=history_path.parent
+    ) as history_directory:
         staged_site = Path(temporary_directory) / "site"
-        build_site(files, staged_site)
-        publish_site(staged_site, output_directory)
+        staged_history = Path(history_directory) / CHANGE_HISTORY_FILE
+        changes, fingerprints = build_site(files, staged_site, previous_changes, previous_fingerprints)
+        write_change_history(staged_history, changes, fingerprints)
+        publish_site(staged_site, output_directory, staged_history, history_path)
 
 
 if __name__ == "__main__":
