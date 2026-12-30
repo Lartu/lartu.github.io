@@ -1,6 +1,6 @@
 2026-12-30
-makompile.txt
 projects.txt
+makompile.txt
 home.txt
 bookclub.txt
 
@@ -60,7 +60,7 @@ bookclub.txt
   "narivm.txt": "5694883c9e733928d37e81ee18682fd6d56aa26b69a6275a7b16b47b0318e954",
   "other projects.txt": "6df632f2b02a1f33e480be6785a44c07d667ed902c90b71abe236c588c39ceaf",
   "programming languages.txt": "19878e85156338d9c3260ddf4a489bca2eb477a0f726502862f28315ed131afc",
-  "projects.txt": "5333fe75f536dde62511d5adb5498166ae98e6f2e0569eb67a66b48e5ff26836",
+  "projects.txt": "dcb6aa36723af2bb4c29112aec586a1acfc31d4064e096c6f895aaa853b7eb8e",
   "quotes.txt": "d670713d22f99a26bbe81e254756b800b3d94a87b798929a6282457588c52f0e",
   "theorem.txt": "49d5444e12164a7921cc6adf939834e3a1b55b6a8caccbe7ecfde4e175e120ab",
   "thoughts.txt": "ef79d8e2155634bf5c07489a8c440a92552197985f597fed153433dab20a9733",
