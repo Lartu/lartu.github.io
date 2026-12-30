@@ -1,7 +1,7 @@
 2026-12-30
+home.txt
 projects.txt
 makompile.txt
-home.txt
 bookclub.txt
 
 2026-12-29
@@ -49,7 +49,7 @@ bookclub.txt
   "bookclub.txt": "420448264422bfe8f3802a0be975622d2e33fc1b94d4e0afe706526bd4963637",
   "books.txt": "3584650a803728bca4870f45261ed31a682817ee75bd1fb03fad46e9d5fc9653",
   "countries.txt": "52284b63fb5e892e75b251a43fadf08f20bb10c5b2cc00b7d3765a644b1c34ac",
-  "home.txt": "7cd68c0972c2d9e453b43705630f76052619f9bbf75244ca3bbbd04753bcdfea",
+  "home.txt": "5d529b99b9aee6c491fb3b63526cb59a89d2cc42959a458f72f0472b95d9d1e1",
   "how to quote me.txt": "8df9eec6870308e60f85fa67f193798ca1458a037a0c311fa41e91b6f80f9da4",
   "larturead.txt": "1fe6c58dc5d313f266181f205624cb549b21599a242baa5cca34bdd0535519b2",
   "list of cool links.txt": "49cdb38310fea9cbf2ab8a779db8db087fb98eceeb48437d379a0c1eb5825a98",
