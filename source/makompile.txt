@@ -134,6 +134,20 @@ That list will be rendered like this:
 
 Items in an ordered sublist count up from 1 within that sublist.
 
+### Latest Changes
+
+Put `{{{latest changes: X}}}` on its own line to show the X most recently
+updated pages. Each entry links to the page by title and shows its update date.
+The command shows fewer entries when the history has fewer pages and displays
+nothing when the history is empty.
+
+Makompile stores the history in `makompile-changes.txt` beside `makompile.py`.
+The first build records a baseline for comparing source contents. On later
+builds, Makompile records each new or edited page under the build date, with
+a blank line between dates. The history keeps earlier entries, even for
+deleted pages. The HTML list shows each current page once, using its latest
+recorded date.
+
 ### Images
 
 To embed images in your Makompile document, use: `[[ img path_to_image ]]`
