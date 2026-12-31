@@ -18,7 +18,7 @@ Eterspire went through many iterations:
 
 * [ **Eterspire (Journey Anew!)** | https://www.eterspire.com/ ]
 <br>__iOS & Android, 2024__
-<br>Award Winning MMORPG with over 100K players. A rework of most content from Eterspire (2023), focused on streamlining the gameplay experience and making it more welcoming to new players. It introduces a main storyline and multiple quality of life features that make the game much better.
+<br>Award Winning MMORPG with over a million players. A rework of most content from Eterspire (2023), focused on streamlining the gameplay experience and making it more welcoming to new players. It introduces a main storyline and multiple quality of life features that make the game much better.
 * [ **Eterspire (Mobile, Alpha 3)** | https://www.eterspire.com/ ]
 <br>__iOS & Android, 2023__
 <br>A complete, graphically superior rewrite of Eterspire, focused on questing, befriending wacky characters, exploring, and upgrading your gear. We felt the game was now more suited for mobile devices, so we took the leap. Dubbed "the best mobile MMORPG in the history of the universe" by ourselves.

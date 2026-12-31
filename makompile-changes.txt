@@ -1,4 +1,7 @@
 2026-12-31
+programming languages.txt
+tokyo.txt
+videogames.txt
 bookclub.txt
 
 2026-12-30
@@ -62,11 +65,11 @@ bookclub.txt
   "my computers.txt": "49151137e402dedefe292f6d731c0c596190c3fef7ad051d2f284c7230e1658f",
   "narivm.txt": "5694883c9e733928d37e81ee18682fd6d56aa26b69a6275a7b16b47b0318e954",
   "other projects.txt": "6df632f2b02a1f33e480be6785a44c07d667ed902c90b71abe236c588c39ceaf",
-  "programming languages.txt": "19878e85156338d9c3260ddf4a489bca2eb477a0f726502862f28315ed131afc",
+  "programming languages.txt": "21adf9c85324add13297d8780bc3e1691de289eaf7dc2da4546b2285707c54f3",
   "projects.txt": "dcb6aa36723af2bb4c29112aec586a1acfc31d4064e096c6f895aaa853b7eb8e",
   "quotes.txt": "d670713d22f99a26bbe81e254756b800b3d94a87b798929a6282457588c52f0e",
   "theorem.txt": "49d5444e12164a7921cc6adf939834e3a1b55b6a8caccbe7ecfde4e175e120ab",
   "thoughts.txt": "ef79d8e2155634bf5c07489a8c440a92552197985f597fed153433dab20a9733",
-  "tokyo.txt": "7a4d9951a8c216b61c5dc664dc1cfdb02ced95b5d66bc231581e0d3ecf32c8d6",
-  "videogames.txt": "bebeb7c15396fe5bc88be0c02c9de60abba1eabc65515b3a99c0a6984826dab7"
+  "tokyo.txt": "3c13694d78260b68e308973afbf935765a3a9b2b3ba42fc14508dc3476ff236b",
+  "videogames.txt": "947497e5876214101d2e5c008526ecfc2eb03f17e6d672ef424466c17a6f8e90"
 }

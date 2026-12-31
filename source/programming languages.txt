@@ -39,11 +39,6 @@ It has been designed to be small in size and minimal in language features.
 Written in C++98, so it can probably be compiled with any C++ compiler out there.
 * [ Nari (2023) | https://github.com/Lartu/nari2023 ]
 <br>__2023__
-<br>Nari (2023) is a new iteration of my Nari programming language.
-I develop it to relax, so I call Nari 'programming language programming as
-therapy'. Nari is inspired by Forth, or how I imagine Forth to be, as I've never
-written a single line of Forth. Nari is a weakly typed language. Its only data
-types are strings and integers. I don't know if it's fast or not (it probably
-isn't). I might expand it over time. I also might not.
+<br>Nari (2023) is another iteration of my Nari programming language.
 
 And many others not worth mentioning.
