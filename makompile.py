@@ -358,7 +358,13 @@ def save_page(output_directory, filename_stem, title, page_html, previous_doc, n
     </div>
 
     <div id="footer">
+        <a href="my_computers.html"><img src="images/userbar_computer.gif"></a>
+        <br>
+        <a href="https://eterspire.com" target=_blank><img src="images/userbar_eterspire.png"></a>
+        <br>
         <a href="https://github.com/lartu/makompile" target=_blank><img src="images/makompile_badge.png"></a>
+        <img src="images/badge_43.gif">
+        <img src="images/badge_paws.gif">
         <br>
         Page compiled using <a href="https://github.com/lartu/makompile" target=_blank>Makompile</a> on <i>{compiled_date}</i>.
     </div>
